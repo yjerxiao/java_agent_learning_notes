@@ -34,6 +34,17 @@ data: 銆奅ffective Java銆�
 3. ServletInvocableHandlerMethod对象拿到返回类型后，会使returnValueHandler根据返回值类型和ReactiveAdapterRegistry注册匹配，将返回头实际选择执行权交给ResponseBodyEmitterReturnValueHandler
 4. ResponseBodyEmitterReturnValueHandler的handleReturnValue方法内部，最终调用到了SseEmitter类的extendResponse方法，这个方法里将请求头设置成了`text/event-stream，缺失了charset=UTF-8。
 ## 解决方案
-1.在controller中直接设置response.setContentType("text/event-stream;charset=UTF-8")
-2.重写SseEmitter类
+1. 因为重写SseEmitter类中，首先判断如果返回头存在，则不再写入，所以在controller中直接设置response.setContentType("text/event-stream;charset=UTF-8")可以解决该问题
+```java
+	@Override
+	protected void extendResponse(ServerHttpResponse outputMessage) {
+		super.extendResponse(outputMessage);
+
+		HttpHeaders headers = outputMessage.getHeaders();
+		if (headers.getContentType() == null) {
+			headers.setContentType(MediaType.TEXT_EVENT_STREAM);
+		}
+	}
+```
+2. 重写SseEmitter类
 
