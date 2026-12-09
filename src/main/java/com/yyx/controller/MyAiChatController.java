@@ -11,11 +11,14 @@ import org.springframework.web.bind.annotation.RestController;
 import reactor.core.publisher.Flux;
 
 import java.util.Map;
+import java.util.stream.Collectors;
 
 @RestController
 public class MyAiChatController {
     @Autowired
     private ChatClient chatClient;
+    @Autowired
+    private ChatClient chatClient1;
 
     @RequestMapping("/ai")
     public String ai(String question){
@@ -39,10 +42,22 @@ public class MyAiChatController {
     @RequestMapping(value = "/ask", produces = "text/event-stream;charset=UTF-8")
     public Flux<String> ask(String topic, HttpServletResponse response){
 //        response.setCharacterEncoding("UTF-8");
-        response.setContentType("text/event-stream;charset=UTF-8");
+//        response.setContentType("text/event-stream;charset=UTF-8");
         PromptTemplate promptTemplate = new PromptTemplate("介绍一下{topic}?");
         Prompt prompt = promptTemplate.create(Map.of("topic", topic));
         return chatClient.prompt(prompt)
+                .system("你是一个专业的书评助手")
+                .user(u ->u.text("请给我返回三本关于{topic}的书名，只返回书名就行").param("topic", topic))
+                .stream()
+                .content();
+    }
+
+    @RequestMapping(value = "/ask2", produces = "text/html;charset=UTF-8")
+    public Flux<String> ask2(String question){
+//        response.setCharacterEncoding("UTF-8");
+//        response.setContentType("text/event-stream;charset=UTF-8");
+        return chatClient1.prompt()
+                .user(question)
                 .stream()
                 .content();
 
