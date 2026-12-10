@@ -1,7 +1,5 @@
 package com.yyx.controller;
 
-import com.yyx.advisor.MySimpleLoggerAdvisor;
-import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.prompt.Prompt;
 import org.springframework.ai.chat.prompt.PromptTemplate;
@@ -11,7 +9,6 @@ import org.springframework.web.bind.annotation.RestController;
 import reactor.core.publisher.Flux;
 
 import java.util.Map;
-import java.util.stream.Collectors;
 
 @RestController
 public class MyAiChatController {
@@ -29,9 +26,7 @@ public class MyAiChatController {
     }
 
     @RequestMapping(value = "/ai2", produces = "text/event-stream;charset=UTF-8")
-    public Flux<String> ai2(String question, HttpServletResponse response){
-//        response.setCharacterEncoding("UTF-8");
-//        response.setContentType("text/event-stream;charset=UTF-8");
+    public Flux<String> ai2(String question){
         return chatClient.prompt()
                 .user(question)
                 .stream()
@@ -39,10 +34,8 @@ public class MyAiChatController {
 
     }
 
-    @RequestMapping(value = "/ask", produces = "text/event-stream;charset=UTF-8")
-    public Flux<String> ask(String topic, HttpServletResponse response){
-//        response.setCharacterEncoding("UTF-8");
-//        response.setContentType("text/event-stream;charset=UTF-8");
+    @RequestMapping(value = "/ask", produces = "text/html;chhtmlarset=UTF-8")
+    public Flux<String> ask(String topic){
         PromptTemplate promptTemplate = new PromptTemplate("介绍一下{topic}?");
         Prompt prompt = promptTemplate.create(Map.of("topic", topic));
         return chatClient.prompt(prompt)
