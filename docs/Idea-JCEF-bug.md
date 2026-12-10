@@ -4,6 +4,12 @@
 IDEA版本：2021.3.2  
 系统版本：Tahoe 26.7.3  
 问题：idea预览md文档随机几分钟时间报错“JCEF process was disconnected”
+## 修复尝试（未能解决）
+1. 确认插件启用：检查并确保 Web Browser (JCEF) 插件处于勾选状态。
+2. 禁用 GPU 加速：在自定义属性中添加 ide.browser.jcef.gpu.disable=true。
+3. 禁用沙箱：添加 ide.browser.jcef.sandbox.enable=false。
+4. 清理缓存：执行 Invalidate Caches，仅勾选“Delete embedded browser engine cache and cookies”。
+5. 更换 Boot Java Runtime：尝试列表中的标准版本（非 fastdebug、含 JCEF 的运行时）。
 ## 问题分析
 参考：https://youtrack.jetbrains.com/issue/JBR-10027/Intermittent-crashes-of-cefserver
 1. 核心问题可能在于CefServer.connect()方法。  
