@@ -54,8 +54,6 @@ public class MyAiChatController {
 
     @RequestMapping(value = "/ask2", produces = "text/html;charset=UTF-8")
     public Flux<String> ask2(String question){
-//        response.setCharacterEncoding("UTF-8");
-//        response.setContentType("text/event-stream;charset=UTF-8");
         return chatClient1.prompt()
                 .user(question)
                 .stream()
