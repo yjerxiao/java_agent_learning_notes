@@ -9,6 +9,13 @@ import org.springframework.ai.chat.client.advisor.api.StreamAdvisorChain;
 import reactor.core.publisher.Flux;
 
 public class MySimpleLoggerAdvisor implements CallAdvisor, StreamAdvisor {
+
+    /**
+     * 调用链中call的拦截器
+     * @param chatClientRequest
+     * @param callAdvisorChain
+     * @return
+     */
     @Override
     public ChatClientResponse adviseCall(ChatClientRequest chatClientRequest, CallAdvisorChain callAdvisorChain) {
         System.out.println("request: " + chatClientRequest);
@@ -17,6 +24,12 @@ public class MySimpleLoggerAdvisor implements CallAdvisor, StreamAdvisor {
         return response;
     }
 
+    /**
+     * 调用链中stream的拦截器
+     * @param chatClientRequest
+     * @param streamAdvisorChain
+     * @return
+     */
     @Override
     public Flux<ChatClientResponse> adviseStream(ChatClientRequest chatClientRequest, StreamAdvisorChain streamAdvisorChain) {
         System.out.println("request: " + chatClientRequest);

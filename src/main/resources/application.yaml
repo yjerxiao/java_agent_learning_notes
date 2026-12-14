@@ -1,12 +1,24 @@
 spring:
   application:
     name: HelloWord3
+  data:
+    redis:
+      url: redis://localhost:6379
+      client-type: jedis
   ai:
     openai:
       api-key: ${OPENAI_API_KEY}
       base-url: https://ws-f2xzqd8ppp0xeusc.cn-beijing.maas.aliyuncs.com/compatible-mode/v1
       chat:
         model: qwen4-max
+      embedding:
+        model: text-embedding-v4
+        dimensions: 2048
+    vectorstore:
+      redis:
+        initialize-schema: true #启动时创建向量索引结构
+        index-name: custom-index #自定义索引名称
+        prefix: custom-prefix #自定义前缀
 logging:
   level:
     org.springframework.ai: debug

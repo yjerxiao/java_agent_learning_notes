@@ -1,9 +1,14 @@
 package com.yyx.config;
 
-import com.yyx.advisor.MySimpleLoggerAdvisor;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.client.advisor.SimpleLoggerAdvisor;
 import org.springframework.ai.openai.OpenAiChatModel;
+import org.springframework.ai.session.DefaultSessionService;
+import org.springframework.ai.session.InMemorySessionRepository;
+import org.springframework.ai.session.SessionService;
+import org.springframework.ai.session.advisor.SessionAdvisors;
+import org.springframework.ai.session.compaction.TurnCountTrigger;
+import org.springframework.ai.session.compaction.WindowCompactionStrategy;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
@@ -11,10 +16,24 @@ import org.springframework.context.annotation.Configuration;
 public class AiConfiguration {
 
     @Bean
-    public ChatClient chatClient(OpenAiChatModel model){
+    public SessionService sessionService(){
+        return DefaultSessionService.builder()
+                .sessionRepository(InMemorySessionRepository.builder().build())
+                .build();
+    }
+/**
+     * memory chat client
+     * @param model 模型
+     * @param sessionService 会话服务
+     * @return ChatClient
+     */
+    @Bean
+    public ChatClient chatClient(OpenAiChatModel model, SessionService sessionService){
         return ChatClient
                 .builder(model)
-//                .defaultAdvisors(new MySimpleLoggerAdvisor())
+                .defaultAdvisors(SessionAdvisors.builder(sessionService)
+                        .compaction(new TurnCountTrigger(10), WindowCompactionStrategy.builder().lastTurns(10).build())
+                        .build())
                 .defaultAdvisors(new SimpleLoggerAdvisor())
                 .build();
     }
